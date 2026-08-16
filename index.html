@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>วงล้อสุ่มชื่อนักเรียน | Classroom Name Picker</title>
+  <meta name="description" content="เว็บแอปพลิเคชันสุ่มชื่อนักเรียนสำหรับห้องเรียน ไม่มีโฆษณา ตัวหนังสือใหญ่ ชัดเจน เหมาะกับจอโปรเจกเตอร์และทีวี">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon">🎡</span>
+        <div class="brand-text">
+          <h1 class="brand-title">วงล้อสุ่มชื่อนักเรียน</h1>
+          <span class="brand-subtitle">Classroom Name Picker</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" class="control-btn" title="เปิด/ปิดเสียง" aria-label="เปิด/ปิดเสียง">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-label">เสียง</span>
+        </button>
+
+        <!-- History Modal Button -->
+        <button id="historyBtn" class="control-btn" title="ประวัติผู้ถูกเลือก" aria-label="ประวัติการสุ่ม">
+          <span>📜</span>
+          <span class="btn-label">ประวัติ (<span id="historyCountBadge">0</span>)</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button id="settingsBtn" class="control-btn" title="ตั้งค่าการหมุน" aria-label="ตั้งค่า">
+          <span>⚙️</span>
+          <span class="btn-label">ตั้งค่า</span>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button id="fullscreenBtn" class="control-btn primary" title="โหมดเต็มหน้าจอ (จอโปรเจกเตอร์/ทีวี)" aria-label="เต็มหน้าจอ">
+          <span id="fullscreenIcon">⛶</span>
+          <span class="btn-label">เต็มจอ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+      <!-- Left / Center: Wheel Stage -->
+      <section class="wheel-stage-wrapper">
+        <div class="wheel-stage" id="wheelStage">
+          <!-- Pointer Indicator -->
+          <div class="wheel-pointer-container">
+            <div class="wheel-pointer" id="wheelPointer"></div>
+          </div>
+
+          <!-- Canvas Wheel -->
+          <canvas id="wheelCanvas" width="900" height="900"></canvas>
+
+          <!-- Center Spin Button -->
+          <button id="spinCenterBtn" class="spin-center-button" title="คลิกเพื่อหมุนวงล้อ!">
+            <div class="spin-inner">
+              <span class="spin-text">หมุนเลย!</span>
+              <span class="spin-subtext">SPIN</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick Spin Bar Below Wheel (Useful for mobile/touch) -->
+        <div class="quick-action-bar">
+          <button id="quickSpinBtn" class="btn btn-giant-spin">
+            <span class="sparkle-icon">✨</span> หมุนวงล้อสุ่มชื่อ (SPIN) <span class="sparkle-icon">✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Classroom & Student Management Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="class-selector-wrapper">
+            <label for="classSelect" class="input-label">🏫 ห้องเรียน / กลุ่ม:</label>
+            <div class="class-select-row">
+              <select id="classSelect" class="custom-select" aria-label="เลือกห้องเรียน"></select>
+              <button id="newClassBtn" class="btn btn-secondary btn-icon-only" title="สร้างห้องเรียนใหม่" aria-label="สร้างห้องเรียนใหม่">➕</button>
+              <button id="deleteClassBtn" class="btn btn-danger-outline btn-icon-only" title="ลบห้องเรียนนี้" aria-label="ลบห้องเรียนนี้">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Names Textarea Box -->
+        <div class="student-input-container">
+          <div class="names-header-row">
+            <label for="studentNamesInput" class="input-label">
+              📋 รายชื่อนักเรียน (<span id="studentCountBadge">0</span> คน)
+            </label>
+            <div class="names-quick-tools">
+              <button id="shuffleBtn" class="btn btn-sm btn-ghost" title="สลับลำดับชื่อ">🔀 สลับที่</button>
+              <button id="sortBtn" class="btn btn-sm btn-ghost" title="เรียงตาม ก-ฮ / A-Z">🔤 เรียงชื่อ</button>
+            </div>
+          </div>
+
+          <textarea id="studentNamesInput" class="student-textarea" placeholder="พิมพ์หรือวางรายชื่อนักเรียนที่นี่ (1 บรรทัด ต่อ 1 ชื่อ)&#10;เช่น&#10;ด.ช. กิตติศักดิ์ ชูใจ&#10;ด.ญ. สุภาภรณ์ ใจดี&#10;สมชาย มั่นคง" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Sidebar Tools & Actions -->
+        <div class="sidebar-tools">
+          <div class="tool-row">
+            <button id="importFileBtn" class="btn btn-secondary btn-sm">
+              📁 นำเข้าไฟล์ (.txt/.csv)
+            </button>
+            <input type="file" id="fileInput" accept=".txt,.csv" style="display: none;">
+
+            <button id="exportFileBtn" class="btn btn-secondary btn-sm">
+              💾 บันทึกรายชื่อ (.txt)
+            </button>
+          </div>
+
+          <div class="tool-row">
+            <button id="quickNumberedBtn" class="btn btn-outline btn-sm" title="สร้างเลขที่ 1 - 30 อัตโนมัติ">
+              🔢 เลขที่ 1-30
+            </button>
+            <button id="clearNamesBtn" class="btn btn-outline btn-sm btn-danger-text" title="ล้างรายชื่อทั้งหมด">
+              🧹 ล้างทั้งหมด
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Hint Banner -->
+        <div class="sidebar-footer-hint">
+          💡 <strong>เคล็ดลับคุณครู:</strong> กดปุ่ม <code>Spacebar</code> หรือ <code>Enter</code> บนคีย์บอร์ดเพื่อหมุนวงล้อได้ทันที!
+        </div>
+      </aside>
+    </main>
+
+    <!-- Winner Celebration Modal -->
+    <div id="winnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+      <div class="winner-modal-card">
+        <div class="winner-trophy-badge">🏆 ผู้โชคดีคือ 🏆</div>
+        <div class="winner-name-display" id="winnerNameDisplay">-</div>
+        <div class="winner-tag" id="winnerTag">ขอแสดงความยินดีด้วย! 🎉</div>
+
+        <div class="winner-actions">
+          <button id="removeWinnerBtn" class="btn btn-danger-filled btn-lg">
+            ❌ นำชื่อออก (ไม่สุ่มซ้ำ)
+          </button>
+          <button id="keepWinnerBtn" class="btn btn-secondary btn-lg">
+            ✅ เก็บชื่อไว้ในวงล้อ
+          </button>
+        </div>
+
+        <button id="spinAgainDirectBtn" class="btn btn-primary-gradient btn-lg btn-block mt-2">
+          🎯 หมุนสุ่มคนถัดไปทันที
+        </button>
+      </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">📜 ประวัติรายชื่อที่ถูกสุ่มได้</h2>
+          <button id="closeHistoryModal" class="modal-close-btn" aria-label="ปิด">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="historyEmptyMsg" class="history-empty">ยังไม่มีประวัติการสุ่มในรอบนี้</div>
+          <ol id="historyList" class="history-list"></ol>
+        </div>
+        <div class="modal-footer">
+          <button id="copyHistoryBtn" class="btn btn-secondary">📋 คัดลอกรายชื่อ</button>
+          <button id="clearHistoryBtn" class="btn btn-danger-outline">🗑️ ล้างประวัติ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">⚙️ ตั้งค่าวงล้อและการหมุน</h2>
+          <button id="closeSettingsModal" class="modal-close-btn" aria-label="ปิด">✕</button>
+        </div>
+        <div class="modal-body">
+          <!-- Spin Duration -->
+          <div class="setting-item">
+            <label class="setting-label" for="spinDurationInput">
+              ⏱️ ระยะเวลาหมุน: <span id="spinDurationValue" class="value-highlight">6 วินาที</span>
+            </label>
+            <input type="range" id="spinDurationInput" min="2" max="15" step="1" value="6" class="custom-range">
+            <div class="range-marks">
+              <span>2 วิ (เร็ว)</span>
+              <span>6 วิ (มาตรฐาน)</span>
+              <span>15 วิ (ลุ้นระทึก)</span>
+            </div>
+          </div>
+
+          <!-- Color Theme Preset -->
+          <div class="setting-item">
+            <label class="setting-label" for="colorPaletteSelect">🎨 ธีมสีวงล้อ:</label>
+            <select id="colorPaletteSelect" class="custom-select">
+              <option value="vibrantPurple">💜 ม่วงสดใสพรีเมียม (Vibrant Purple - แนะนำ)</option>
+              <option value="rainbow">🌈 สายรุ้งห้องเรียน (Classroom Rainbow)</option>
+              <option value="pastelVibrant">🌸 พาสเทลสีสดใส (Pastel Pop)</option>
+              <option value="candyNeon">🍬 แคนดี้ นีออน (Candy Neon)</option>
+              <option value="oceanSky">🌊 ฟ้าครามทะเลสดใส (Ocean Sky)</option>
+            </select>
+          </div>
+
+          <!-- Celebration Sound Volume -->
+          <div class="setting-item">
+            <label class="setting-label" for="volumeSlider">
+              🔊 ระดับเสียงเอฟเฟกต์: <span id="volumeValue" class="value-highlight">80%</span>
+            </label>
+            <input type="range" id="volumeSlider" min="0" max="100" step="5" value="80" class="custom-range">
+          </div>
+
+          <!-- Auto Remove Checkbox -->
+          <div class="setting-item checkbox-item">
+            <label class="checkbox-label">
+              <input type="checkbox" id="autoRemoveToggle">
+              <span class="custom-checkbox"></span>
+              <span>นำชื่อคนที่ถูกสุ่มได้ออกอัตโนมัติทันที</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="saveSettingsBtn" class="btn btn-primary-gradient btn-block">บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Class Prompt Modal -->
+    <div id="newClassModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card small-modal">
+        <div class="modal-header">
+          <h2 class="modal-title">➕ สร้างกลุ่ม / ห้องเรียนใหม่</h2>
+          <button id="closeNewClassModal" class="modal-close-btn" aria-label="ปิด">✕</button>
+        </div>
+        <div class="modal-body">
+          <label for="newClassNameInput" class="input-label">ชื่อห้องเรียน / กลุ่ม:</label>
+          <input type="text" id="newClassNameInput" class="custom-input" placeholder="เช่น ม.1/1, กลุ่มวิทยาศาสตร์ 1" maxlength="40">
+        </div>
+        <div class="modal-footer">
+          <button id="confirmCreateClassBtn" class="btn btn-primary-gradient">ตกลง</button>
+          <button id="cancelCreateClassBtn" class="btn btn-ghost">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Confetti Canvas Layer -->
+    <canvas id="confettiCanvas" class="confetti-canvas-overlay pointer-events-none"></canvas>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/confetti.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/wheel.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
