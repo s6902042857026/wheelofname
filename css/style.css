@@ -106,6 +106,20 @@ body {
   gap: 12px;
 }
 
+.brand-logo {
+  height: 46px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(124, 58, 237, 0.18));
+  border-radius: 8px;
+  transition: transform 0.25s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.05);
+}
+
 .brand-icon {
   font-size: 2.2rem;
   line-height: 1;
@@ -938,6 +952,10 @@ body.fullscreen-mode .wheel-stage-wrapper {
 @media (max-width: 640px) {
   .top-bar {
     padding: 10px 14px;
+  }
+
+  .brand-logo {
+    height: 36px;
   }
 
   .brand-title {
